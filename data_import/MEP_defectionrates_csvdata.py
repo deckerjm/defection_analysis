@@ -11,7 +11,7 @@ from pathlib import Path
 # 1. Load and combine CSV files
 # -----------------------------
 
-data_dir = Path("data/individualvotes")  # change if needed
+data_dir = Path("data/raw/individualvotes")  # change if needed
 
 csv_files = list(data_dir.glob("*_members.csv"))
 
