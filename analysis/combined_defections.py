@@ -183,30 +183,42 @@ analysis_df.loc[
 
 # ============================================================
 # 8. INDIVIDUAL MEP DEFECTION RATES
+#    Calculated separately for each category
 # ============================================================
 
+# Individual MEP defection rate within their political group
 analysis_df["mep_party_defection_rate"] = (
     analysis_df
-    .groupby(["member_id", "member_group_short_label"])["party_defected"]
+    .groupby([
+        "member_id",
+        "member_group_short_label",
+        "vote_category"
+    ])["party_defected"]
     .transform("mean") * 100
 )
 
+# Individual MEP defection rate within their country
 analysis_df["mep_country_defection_rate"] = (
     analysis_df
-    .groupby(["member_id", "member_country_code"])["country_defected"]
+    .groupby([
+        "member_id",
+        "member_country_code",
+        "vote_category"
+    ])["country_defected"]
     .transform("mean") * 100
 )
 
+# Individual MEP defection rate within their national party
 analysis_df["mep_national_party_defection_rate"] = (
     analysis_df
     .groupby([
         "member_id",
         "member_country_code",
-        "member_national_party_label"
+        "member_national_party_label",
+        "vote_category"
     ])["national_party_defected"]
     .transform("mean") * 100
 )
-
 
 # ============================================================
 # 9. OVERALL DIGITAL VS NON-DIGITAL COMPARISON
@@ -558,8 +570,203 @@ save_time_plot(
 )
 
 
+
 # ============================================================
-# 16. DISPLAY RESULTS
+# 16. BOX PLOTS: DIGITAL VS NON-DIGITAL
+# ============================================================
+
+from matplotlib.patches import Patch
+
+
+# ------------------------------------------------------------
+# Prepare individual MEP observations
+# ------------------------------------------------------------
+
+# One observation per MEP, political group and vote category
+
+mep_party_rates = (
+    analysis_df[
+        [
+            "member_id",
+            "member_group_short_label",
+            "vote_category",
+            "mep_party_defection_rate"
+        ]
+    ]
+    .dropna(subset=["mep_party_defection_rate"])
+    .drop_duplicates(
+        subset=[
+            "member_id",
+            "member_group_short_label",
+            "vote_category"
+        ]
+    )
+)
+
+# One observation per MEP, country and vote category
+
+mep_country_rates = (
+    analysis_df[
+        [
+            "member_id",
+            "member_country_code",
+            "vote_category",
+            "mep_country_defection_rate"
+        ]
+    ]
+    .dropna(subset=["mep_country_defection_rate"])
+    .drop_duplicates(
+        subset=[
+            "member_id",
+            "member_country_code",
+            "vote_category"
+        ]
+    )
+)
+
+
+# ------------------------------------------------------------
+# Function to generate comparative boxplots
+# ------------------------------------------------------------
+
+def save_comparison_boxplot(
+    data,
+    group_column,
+    rate_column,
+    title,
+    xlabel,
+    filename,
+    figsize
+):
+
+    # Order groups by their median individual defection rate
+    group_order = (
+        data
+        .groupby(group_column)[rate_column]
+        .median()
+        .sort_values()
+        .index
+    )
+
+    plt.figure(figsize=figsize)
+
+    categories = [
+        ("DIGITAL", -0.18, "C0"),
+        ("NON-DIGITAL", 0.18, "C1")
+    ]
+
+    # Generate side-by-side boxplots
+    for category, offset, color in categories:
+
+        boxplot_data = []
+        boxplot_positions = []
+
+        for i, group in enumerate(group_order):
+
+            values = data.loc[
+                (data[group_column] == group)
+                & (data["vote_category"] == category),
+                rate_column
+            ].dropna()
+
+            if len(values) > 0:
+                boxplot_data.append(values)
+                boxplot_positions.append(i + offset)
+
+        if boxplot_data:
+
+            bp = plt.boxplot(
+                boxplot_data,
+                positions=boxplot_positions,
+                widths=0.32,
+                patch_artist=True,
+                showfliers=True
+            )
+
+            for box in bp["boxes"]:
+                box.set_facecolor(color)
+                box.set_alpha(0.7)
+
+    # Legend
+    legend_handles = [
+        Patch(
+            facecolor="C0",
+            alpha=0.7,
+            label="DIGITAL"
+        ),
+        Patch(
+            facecolor="C1",
+            alpha=0.7,
+            label="NON-DIGITAL"
+        )
+    ]
+
+    plt.legend(
+        handles=legend_handles,
+        title="Vote Category"
+    )
+
+    plt.xticks(
+        range(len(group_order)),
+        group_order,
+        rotation=45,
+        ha="right"
+    )
+
+    plt.xlabel(xlabel)
+    plt.ylabel("Individual MEP Defection Rate (%)")
+    plt.title(title)
+
+    plt.grid(
+        axis="y",
+        linestyle="--",
+        alpha=0.5
+    )
+
+    plt.tight_layout()
+
+    plt.savefig(
+        graphics_dir / filename,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.show()
+    plt.close()
+
+
+# ------------------------------------------------------------
+# 16.1 Political group boxplot
+# ------------------------------------------------------------
+
+save_comparison_boxplot(
+    data=mep_party_rates,
+    group_column="member_group_short_label",
+    rate_column="mep_party_defection_rate",
+    title="Individual MEP Defection Rates by Political Group:\nDigital vs Non-Digital Votes",
+    xlabel="Political Group",
+    filename="digital_vs_non_digital_party_boxplot.png",
+    figsize=(15, 9)
+)
+
+
+# ------------------------------------------------------------
+# 16.2 Country boxplot
+# ------------------------------------------------------------
+
+save_comparison_boxplot(
+    data=mep_country_rates,
+    group_column="member_country_code",
+    rate_column="mep_country_defection_rate",
+    title="Individual MEP Defection Rates by Country:\nDigital vs Non-Digital Votes",
+    xlabel="Country",
+    filename="digital_vs_non_digital_country_boxplot.png",
+    figsize=(17, 10)
+)
+
+
+# ============================================================
+# 17. DISPLAY RESULTS
 # ============================================================
 
 print("\\nOVERALL COMPARISON")
@@ -582,5 +789,8 @@ print(country_time)
 
 print("\\nNATIONAL PARTY DEFECTION OVER TIME")
 print(national_party_time)
+
+print("- digital_vs_non_digital_party_boxplot.png")
+print("- digital_vs_non_digital_country_boxplot.png")
 
 print("\\nAll comparison tables and graphics saved successfully.")
