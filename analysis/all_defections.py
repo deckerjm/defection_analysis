@@ -15,13 +15,18 @@ from pathlib import Path
 analysis_df = pd.read_parquet("data/raw/votes_all.parquet")
 
 # -----------------------------
-# 2. Optional: exclude non-votes
+# 2. Exclusions
 # -----------------------------
 
 analysis_df = analysis_df[analysis_df["position"] != "DID_NOT_VOTE"].copy()
 
 analysis_df = analysis_df[
     analysis_df["position"].isin(["FOR", "AGAINST", "ABSTENTION"])
+].copy()
+
+# Exclude non-attached members (NI = Non-Inscrits)
+analysis_df = analysis_df[
+    analysis_df["member_group_code"] != "NI"
 ].copy()
 
 # -----------------------------
@@ -292,22 +297,22 @@ national_party_defection_rates = (
 # -----------------------------
 
 analysis_df.to_csv(
-    "output/mep_votes_with_party_position_ALL.csv",
+    "output/all_defections/mep_votes_with_party_position_ALL.csv",
     index=False
 )
 
 party_defection_rates.to_csv(
-    "output/party_defection_rates_ALL.csv",
+    "output/all_defections/party_defection_rates_ALL.csv",
     index=False
 )
 
 country_defection_rates.to_csv(
-    "output/country_defection_rates_ALL.csv",
+    "output/all_defections_country_defection_rates_ALL.csv",
     index=False
 )
 
 national_party_defection_rates.to_csv(
-    "output/national_party_defection_rates_ALL.csv",
+    "output/all_defections/national_party_defection_rates_ALL.csv",
     index=False
 )
 

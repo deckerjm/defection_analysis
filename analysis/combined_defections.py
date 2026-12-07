@@ -16,8 +16,8 @@ import matplotlib.pyplot as plt
 selected_topic = "digital"
 
 input_file = Path("data/raw/votes_all.parquet")
-output_dir = Path("output")
-graphics_dir = output_dir / "graphics"
+output_dir = Path("output/combined_defections")
+graphics_dir = Path("output/combined_defections/graphics")
 
 output_dir.mkdir(parents=True, exist_ok=True)
 graphics_dir.mkdir(parents=True, exist_ok=True)
@@ -58,6 +58,10 @@ analysis_df = df[
     df["position"].isin(valid_positions)
 ].copy()
 
+# Exclude non-attached members (NI = Non-Inscrits)
+analysis_df = analysis_df[
+    analysis_df["member_group_code"] != "NI"
+].copy()
 
 # ============================================================
 # 4. CALCULATE PARTY MAJORITY POSITION (TIES EXCLUDED)

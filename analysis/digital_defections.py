@@ -16,7 +16,7 @@ import ast
 df = pd.read_parquet("data/raw/votes_all.parquet")
 
 # -----------------------------
-# 2. Optional: exclude non-votes and sort by topic or other filters
+# 2. Exclusions
 # -----------------------------
 
 df["topics"] = df["topics"].apply(
@@ -38,6 +38,11 @@ analysis_df = analysis_df[analysis_df["position"] != "DID_NOT_VOTE"].copy()
 
 analysis_df = analysis_df[
     analysis_df["position"].isin(["FOR", "AGAINST", "ABSTENTION"])
+].copy()
+
+# Exclude non-attached members (NI = Non-Inscrits)
+analysis_df = analysis_df[
+    analysis_df["member_group_code"] != "NI"
 ].copy()
 
 # -----------------------------
@@ -308,22 +313,22 @@ national_party_defection_rates = (
 # -----------------------------
 
 analysis_df.to_csv(
-    "output/mep_votes_with_party_position_DIGITAL.csv",
+    "output/digital_defections/mep_votes_with_party_position_DIGITAL.csv",
     index=False
 )
 
 party_defection_rates.to_csv(
-    "output/party_defection_rates_DIGITAL.csv",
+    "output/digital_defections/party_defection_rates_DIGITAL.csv",
     index=False
 )
 
 country_defection_rates.to_csv(
-    "output/country_defection_rates_DIGITAL.csv",
+    "output/digital_defections/country_defection_rates_DIGITAL.csv",
     index=False
 )
 
 national_party_defection_rates.to_csv(
-    "output/national_party_defection_rates_DIGITAL.csv",
+    "output/digital_defections/national_party_defection_rates_DIGITAL.csv",
     index=False
 )
 
