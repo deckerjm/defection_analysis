@@ -7,15 +7,19 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
+# -----------------------------
+# SETTINGS
+# -----------------------------
+
+analysis = "all_defections" #this is the file name of the analysis script without the .py extension.
+dataset = "ALL" #define which dataset is being used for the graphics. The data file needs to be saved as file name_DATASETNAME. Only enter the DATASETNAME. 
 
 # -----------------------------
 # 1. Load existing analysis outputs
 # -----------------------------
 
 output_dir = Path("output")
-graphics_dir = output_dir / "graphics"
-
-dataset = "ALL" #define which dataset is being used for the graphics. It needs to be saved as file name_DATASETNAME. 
+graphics_dir = Path(f"output/{analysis}/graphics")
 
 graphics_dir.mkdir(parents=True, exist_ok=True)
 
@@ -47,6 +51,7 @@ mep_party_rates = (
             "mep_party_defection_rate"
         ]
     ]
+    .dropna(subset=["mep_party_defection_rate"])
     .drop_duplicates(
         subset=["member_id", "member_group_short_label"]
     )
@@ -60,11 +65,11 @@ mep_country_rates = (
             "mep_country_defection_rate"
         ]
     ]
+    .dropna(subset=["mep_country_defection_rate"])
     .drop_duplicates(
         subset=["member_id", "member_country_code"]
     )
 )
-
 
 # -----------------------------
 # 3. Bar chart: Party defection rates
