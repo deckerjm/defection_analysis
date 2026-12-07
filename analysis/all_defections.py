@@ -307,7 +307,7 @@ party_defection_rates.to_csv(
 )
 
 country_defection_rates.to_csv(
-    "output/all_defections_country_defection_rates_ALL.csv",
+    "output/all_defections/all_defections_country_defection_rates_ALL.csv",
     index=False
 )
 
