@@ -24,15 +24,15 @@ graphics_dir = Path(f"output/{analysis}/graphics")
 graphics_dir.mkdir(parents=True, exist_ok=True)
 
 analysis_df = pd.read_csv(
-    output_dir / f"mep_votes_with_party_position_{dataset}.csv"
+    output_dir / f"{analysis}/mep_votes_with_party_position_{dataset}.csv"
 )
 
 party_defection_rates = pd.read_csv(
-    output_dir / f"party_defection_rates_{dataset}.csv"
+    output_dir / f"{analysis}/party_defection_rates_{dataset}.csv"
 )
 
 country_defection_rates = pd.read_csv(
-    output_dir / f"country_defection_rates_{dataset}.csv"
+    output_dir / f"{analysis}/country_defection_rates_{dataset}.csv"
 )
 
 
