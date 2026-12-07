@@ -15,18 +15,20 @@ from pathlib import Path
 output_dir = Path("output")
 graphics_dir = output_dir / "graphics"
 
+dataset = "ALL" #define which dataset is being used for the graphics. It needs to be saved as file name_DATASETNAME. 
+
 graphics_dir.mkdir(parents=True, exist_ok=True)
 
 analysis_df = pd.read_csv(
-    output_dir / "mep_votes_with_party_position.csv"
+    output_dir / f"mep_votes_with_party_position_{dataset}.csv"
 )
 
 party_defection_rates = pd.read_csv(
-    output_dir / "party_defection_rates.csv"
+    output_dir / f"party_defection_rates_{dataset}.csv"
 )
 
 country_defection_rates = pd.read_csv(
-    output_dir / "country_defection_rates.csv"
+    output_dir / f"country_defection_rates_{dataset}.csv"
 )
 
 
@@ -88,7 +90,7 @@ plt.grid(axis="x", linestyle="--", alpha=0.5)
 plt.tight_layout()
 
 plt.savefig(
-    graphics_dir / "party_defection_rates.png",
+    graphics_dir / f"party_defection_rates_{dataset}.png",
     dpi=300,
     bbox_inches="tight"
 )
@@ -121,7 +123,7 @@ plt.grid(axis="x", linestyle="--", alpha=0.5)
 plt.tight_layout()
 
 plt.savefig(
-    graphics_dir / "country_defection_rates.png",
+    graphics_dir / f"country_defection_rates_{dataset}.png",
     dpi=300,
     bbox_inches="tight"
 )
@@ -169,7 +171,7 @@ plt.grid(axis="y", linestyle="--", alpha=0.5)
 plt.tight_layout()
 
 plt.savefig(
-    graphics_dir / "party_defection_boxplot.png",
+    graphics_dir / f"party_defection_boxplot_{dataset}.png",
     dpi=300,
     bbox_inches="tight"
 )
@@ -217,7 +219,7 @@ plt.grid(axis="y", linestyle="--", alpha=0.5)
 plt.tight_layout()
 
 plt.savefig(
-    graphics_dir / "country_defection_boxplot.png",
+    graphics_dir / f"country_defection_boxplot_{dataset}.png",
     dpi=300,
     bbox_inches="tight"
 )
@@ -234,7 +236,7 @@ print("\nAll graphics have been generated.")
 print(f"Graphics saved in: {graphics_dir}")
 
 print("\nGenerated files:")
-print("- party_defection_rates.png")
-print("- country_defection_rates.png")
-print("- party_defection_boxplot.png")
-print("- country_defection_boxplot.png")
+print(f"- party_defection_rates_{dataset}.png")
+print(f"- country_defection_rates_{dataset}.png")
+print(f"- party_defection_boxplot_{dataset}.png")
+print(f"- country_defection_boxplot_{dataset}.png")
