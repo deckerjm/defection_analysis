@@ -13,7 +13,7 @@ import ast
 # Load all votes data
 # -----------------------------
 
-df = pd.read_parquet("data/raw/votes_all.parquet")
+df = pd.read_parquet("data/clean/all_votes_CLEANED.parquet")
 
 # -----------------------------
 # 2. Exclusions

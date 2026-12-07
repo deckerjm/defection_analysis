@@ -12,7 +12,7 @@ from pathlib import Path
 # 1. Load all votes data
 # -----------------------------
 
-analysis_df = pd.read_parquet("data/raw/votes_all.parquet")
+analysis_df = pd.read_parquet("data/clean/all_votes_CLEANED.parquet")
 
 # -----------------------------
 # 2. Exclusions

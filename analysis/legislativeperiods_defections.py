@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 # 1. SETTINGS
 # ============================================================
 
-input_file = Path("data/raw/votes_all.parquet")
+input_file = Path("data/clean/all_votes_CLEANED.parquet")
 output_dir = Path("output/legislativeperiods_defections")
 graphics_dir = output_dir / "graphics"
 

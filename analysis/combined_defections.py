@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 
 selected_topic = "digital"
 
-input_file = Path("data/raw/votes_all.parquet")
+input_file = Path("data/clean/all_votes_CLEANED.parquet")
 output_dir = Path("output/combined_defections")
 graphics_dir = Path("output/combined_defections/graphics")
 
