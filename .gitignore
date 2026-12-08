@@ -210,3 +210,39 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# R data files
+*.RData
+*.rda
+*.rds
+
+# R history files
+.Rhistory
+.Rapp.history
+
+# R session data
+.RDataTmp
+
+# RStudio files
+.Rproj.user/
+*.Rproj
+.Rproj.user/
+
+# Packrat
+packrat/lib*
+packrat/src/
+
+# renv
+renv/library/
+renv/staging/
+
+# ShinyApps
+rsconnect/
+
+# Logs
+*.utf8.md
+*.knit.md
+
+# Temporary files
+*.tmp
+*.temp
