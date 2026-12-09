@@ -117,7 +117,7 @@ def parse_args() -> argparse.Namespace:
         "--extended",
         action="store_true",
         help=(
-            "Also run digital-topic, digital/non-digital, legislative-period "
+            "Also run digital/non-digital, legislative-period "
             "and Greens/EFA analyses."
         ),
     )
