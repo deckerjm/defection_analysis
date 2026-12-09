@@ -313,3 +313,5 @@ Inspect classifiable counts and denominators alongside percentages. Some analyse
 - **Different denominators:** inspect classifiable and unclassifiable counts; tied majorities are excluded from each measure independently.
 
 For reproducible analysis, record the HowTheyVote.eu extraction date, raw Parquet file checksum, repository commit, Python/R versions, package versions, term boundaries, topic filters, exclusion rules and model support thresholds. The pipeline runner automates common stages but leaves every analysis script runnable independently.
+
+AI Disclaimer: AI was used to produce parts of this analysis. 
