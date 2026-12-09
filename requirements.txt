@@ -1,0 +1,7 @@
+# Core dependencies for the repository's Python workflows
+# Python 3.10 or newer is recommended.
+pandas>=2.1
+pyarrow>=14.0
+requests>=2.31
+matplotlib>=3.9
+numpy>=1.24
