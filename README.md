@@ -92,7 +92,7 @@ The regression estimates are associations relative to a reference country, not c
 │   └── LEGISLATIVEPERIODS_national_delegation_influence_graphics.py
 ├── src/
 │   └── howtheyvote_api.py
-└── README.md
+├── requirements.txt\n├── run_pipeline.py\n└── README.md
 ```
 
 The `data/` and `output/` directories are used by the scripts but are not shown in the tracked source tree. The scripts create some output directories automatically; the raw-data directory and its input files must be available locally.
@@ -117,10 +117,10 @@ source .venv/bin/activate       # macOS/Linux
 # .venv\Scripts\activate      # Windows PowerShell
 
 python -m pip install --upgrade pip
-python -m pip install pandas requests pyarrow matplotlib numpy
+python -m pip install -r requirements.txt
 ```
 
-There is currently no tracked `requirements.txt` or `pyproject.toml`; the package list above reflects the imports used in the repository and may need to be extended if a script is updated.
+The tracked `requirements.txt` lists the Python dependencies used by the repository. Install them with `python -m pip install -r requirements.txt`.
 
 ### R
 
@@ -395,4 +395,4 @@ For reproducible work, keep a record of:
 - the Python and R versions and package versions;
 - any changes to topic filters, legislative-period boundaries, minimum-support thresholds or exclusion rules.
 
-The repository contains analysis scripts rather than a fully automated pipeline. Run the steps in the order described above and retain the generated data and outputs needed for your project.
+The pipeline runner automates the standard Python workflow and can optionally invoke the extended analyses and R models. It does not replace the individual scripts: each stage can still be run separately when you need to inspect, rerun or customise a particular analysis. Retain the generated data and outputs needed for your project.
