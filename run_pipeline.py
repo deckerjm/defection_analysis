@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Run the repository's standard defection-analysis workflow.
+"""Run the repository's reproducible European Parliament defection workflow.
 
 Run from the repository root:
     python run_pipeline.py
 
-Optional stages:
-    python run_pipeline.py --fetch
-    python run_pipeline.py --extended
-    python run_pipeline.py --r-influence general
-    python run_pipeline.py --r-influence 2024-2029
-    python run_pipeline.py --r-influence both
+Options:
+    --fetch                   Retrieve fresh vote data from HowTheyVote.eu.
+    --skip-cleaning            Reuse data/clean/all_votes_CLEANED.parquet.
+    --extended                 Run supplementary comparison, Greens/EFA and topic analyses.
+    --r-influence {general,2024-2029,both}
+                               Run the selected R delegation-influence model(s).
+    --skip-graphics            Skip standard MEP graphics only.
+    --skip-digital             Skip digital-only defection analysis.
+    --skip-delegation          Skip country-by-group cohesion analysis.
 
-The default run uses data/raw/votes_all.parquet already on disk. It cleans
-that file, runs the all-votes and digital-topic defection analyses plus the
-country-by-group delegation analysis, and generates the standard MEP
-defection charts. API retrieval, extended topic/term comparisons, and R
-models are opt-in.
+The default run expects data/raw/votes_all.parquet, cleans it, runs the
+all-vote, digital-topic and country-by-political-group analyses, and generates
+the standard MEP defection charts. The extended analyses and R models are
+opt-in. Every subprocess runs with the repository root as its working directory.
 """
 
 from __future__ import annotations
@@ -31,6 +33,29 @@ ROOT = Path(__file__).resolve().parent
 RAW_FILE = ROOT / "data" / "raw" / "votes_all.parquet"
 CLEAN_FILE = ROOT / "data" / "clean" / "all_votes_CLEANED.parquet"
 
+OUTPUT_DIRECTORIES = (
+    "output/all_defections",
+    "output/all_defections/graphics",
+    "output/digital_defections",
+    "output/DGITAL_vote_topics",
+    "output/DGITAL_vote_topics/graphics",
+    "output/combined_defections",
+    "output/combined_defections/graphics",
+    "output/delegation_defections",
+    "output/legislativeperiods_defections",
+    "output/legislativeperiods_defections/graphics",
+    "output/legislativeperiods_topics",
+    "output/legislativeperiods_topics/graphics",
+    "output/greens_delegation_decomposition",
+    "output/greens_delegation_decomposition/graphics",
+    "output/greens_constantMEPs",
+    "output/greens_constantMEPs/graphics",
+    "output/national_delegation_influence",
+    "output/national_delegation_influence/graphics",
+    "output/2024-2029_national_delegation_influence",
+    "output/2024-2029_national_delegation_influence/graphics",
+)
+
 
 def run_step(label: str, command: list[str]) -> None:
     """Run one command from the repository root and stop on failure."""
@@ -41,26 +66,13 @@ def run_step(label: str, command: list[str]) -> None:
 
 
 def ensure_output_directories() -> None:
-    """Create directories used by scripts that do not create them themselves."""
-    directories = [
-        "output/all_defections",
-        "output/all_defections/graphics",
-        "output/digital_defections",
-        "output/combined_defections",
-        "output/combined_defections/graphics",
-        "output/delegation_defections",
-        "output/legislativeperiods_defections",
-        "output/legislativeperiods_defections/graphics",
-        "output/greens_delegation_decomposition",
-        "output/greens_delegation_decomposition/graphics",
-        "output/national_delegation_influence",
-        "output/2024-2029_national_delegation_influence",
-    ]
-    for relative in directories:
+    """Create the output folders used by the analysis and plotting scripts."""
+    for relative in OUTPUT_DIRECTORIES:
         (ROOT / relative).mkdir(parents=True, exist_ok=True)
 
 
 def run_python_script(relative_path: str, label: str) -> None:
+    """Run a tracked Python script, failing clearly if it is missing."""
     script = ROOT / relative_path
     if not script.is_file():
         raise FileNotFoundError(f"Required script not found: {script}")
@@ -68,8 +80,7 @@ def run_python_script(relative_path: str, label: str) -> None:
 
 
 def run_r_workflow(term_specific: bool) -> None:
-    """Run the selected R model and its matching plotting script."""
-    rscript = "Rscript"
+    """Run one R model and its matching graphics script."""
     if term_specific:
         analysis_script = "analysis/LEGISLATIVEPERIODS2024-2029_nation_delegation_influence.r"
         input_dir = ROOT / "output" / "2024-2029_national_delegation_influence"
@@ -81,6 +92,7 @@ def run_r_workflow(term_specific: bool) -> None:
         plot_script = "graphics/national_delegation_influence_graphics.py"
         label = "National-delegation influence model"
 
+    rscript = os.environ.get("RSCRIPT", "Rscript")
     run_step(label, [rscript, analysis_script])
     run_step(
         f"{label}: generate charts",
@@ -103,24 +115,21 @@ def parse_args() -> argparse.Namespace:
         "--fetch",
         action="store_true",
         help=(
-            "Retrieve vote data from HowTheyVote.eu before analysis. "
-            "This makes API requests and replaces data/raw/votes_all.parquet."
+            "Retrieve votes from HowTheyVote.eu before analysis. This makes "
+            "API requests and replaces data/raw/votes_all.parquet."
         ),
     )
     parser.add_argument(
         "--skip-cleaning",
         action="store_true",
-        help=(
-            "Reuse data/clean/all_votes_CLEANED.parquet instead of rebuilding "
-            "it from the raw Parquet file."
-        ),
+        help="Reuse the cleaned Parquet file instead of rebuilding it from raw data.",
     )
     parser.add_argument(
         "--extended",
         action="store_true",
         help=(
-            "Also run digital/non-digital, legislative-period "
-            "and Greens/EFA analyses."
+            "Also run digital/non-digital, legislative-term, topic-frequency, "
+            "Greens/EFA decomposition and common-MEP analyses."
         ),
     )
     parser.add_argument(
@@ -133,6 +142,16 @@ def parse_args() -> argparse.Namespace:
         "--skip-graphics",
         action="store_true",
         help="Skip the standard MEP defection graphics step.",
+    )
+    parser.add_argument(
+        "--skip-digital",
+        action="store_true",
+        help="Skip the core digital-topic defection analysis.",
+    )
+    parser.add_argument(
+        "--skip-delegation",
+        action="store_true",
+        help="Skip country-by-political-group delegation cohesion analysis.",
     )
     return parser.parse_args()
 
@@ -173,16 +192,20 @@ def main() -> int:
 
     run_python_script(
         "analysis/all_defections.py",
-        "Calculate the main political-group, country and national-party defection measures",
+        "Calculate all-vote political-group, country and national-party defection measures",
     )
-    run_python_script(
-        "analysis/digital_defections.py",
-        "Calculate defection rates for digital-topic votes",
-    )
-    run_python_script(
-        "analysis/delegation_defections.py",
-        "Calculate country-by-political-group delegation cohesion",
-    )
+
+    if not args.skip_digital:
+        run_python_script(
+            "analysis/digital_defections.py",
+            "Calculate defection rates for digital-topic votes",
+        )
+
+    if not args.skip_delegation:
+        run_python_script(
+            "analysis/delegation_defections.py",
+            "Calculate country-by-political-group delegation cohesion",
+        )
 
     if not args.skip_graphics:
         run_python_script(
@@ -191,20 +214,32 @@ def main() -> int:
         )
 
     if args.extended:
-        extended_steps = [
+        extended_steps = (
             (
                 "analysis/combined_defections.py",
-                "Compare digital and non-digital votes",
+                "Compare digital and non-digital defection rates",
             ),
             (
                 "analysis/legislativeperiods_defections.py",
                 "Compare defection across legislative periods",
             ),
             (
+                "analysis/vote_topics.py",
+                "Compare topic frequencies across legislative periods",
+            ),
+            (
+                "analysis/DIGITAL_vote_topics.py",
+                "Compare topics associated with digital and non-digital votes",
+            ),
+            (
                 "analysis/GREENS_decomposition.py",
                 "Decompose Greens/EFA changes by national delegation",
             ),
-        ]
+            (
+                "analysis/GREENS_constantMEPS.py",
+                "Compare Greens/EFA defection among MEPs present in both terms",
+            ),
+        )
         for script, label in extended_steps:
             run_python_script(script, label)
 
