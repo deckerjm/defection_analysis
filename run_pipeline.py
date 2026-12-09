@@ -12,9 +12,10 @@ Optional stages:
     python run_pipeline.py --r-influence both
 
 The default run uses data/raw/votes_all.parquet already on disk. It cleans
-that file, runs the main defection and country-by-group delegation analyses,
-and generates the standard MEP defection charts. API retrieval, extended
-topic/term analyses, and R models are opt-in.
+that file, runs the all-votes and digital-topic defection analyses plus the
+country-by-group delegation analysis, and generates the standard MEP
+defection charts. API retrieval, extended topic/term comparisons, and R
+models are opt-in.
 """
 
 from __future__ import annotations
@@ -174,6 +175,10 @@ def main() -> int:
         "Calculate the main political-group, country and national-party defection measures",
     )
     run_python_script(
+        "analysis/digital_defections.py",
+        "Calculate defection rates for digital-topic votes",
+    )
+    run_python_script(
         "analysis/delegation_defections.py",
         "Calculate country-by-political-group delegation cohesion",
     )
@@ -186,10 +191,6 @@ def main() -> int:
 
     if args.extended:
         extended_steps = [
-            (
-                "analysis/digital_defections.py",
-                "Run the digital-topic-only defection analysis",
-            ),
             (
                 "analysis/combined_defections.py",
                 "Compare digital and non-digital votes",
