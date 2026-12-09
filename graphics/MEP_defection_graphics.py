@@ -11,8 +11,8 @@ from pathlib import Path
 # SETTINGS
 # -----------------------------
 
-analysis = "all_defections" #this is the file name of the analysis script without the .py extension.
-dataset = "ALL" #define which dataset is being used for the graphics. The data file needs to be saved as file name_DATASETNAME. Only enter the DATASETNAME. 
+analysis = "digital_defections" #this is the file name of the analysis script without the .py extension.
+dataset = "DIGITAL" #define which dataset is being used for the graphics. The data file needs to be saved as file name_DATASETNAME. Only enter the DATASETNAME. 
 
 # -----------------------------
 # 1. Load existing analysis outputs
