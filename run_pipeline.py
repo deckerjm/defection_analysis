@@ -50,7 +50,7 @@ def ensure_output_directories() -> None:
         "output/delegation_defections",
         "output/legislativeperiods_defections",
         "output/legislativeperiods_defections/graphics",
-        "output/greens_delegation_decomposition",
+        "output/greens_delegation_decomposition",\n        "output/greens_delegation_decomposition/graphics",
         "output/national_delegation_influence",
         "output/2024-2029_national_delegation_influence",
     ]
