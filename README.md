@@ -175,14 +175,15 @@ data/clean/all_votes_CLEANED.parquet
        +-----------------------------+
        |              |              |
        v              v              v
-all_defections.py  combined_       legislativeperiods_
-                   defections.py   defections.py
+all_defections.py  digital_       delegation_
+                   defections.py  defections.py
        |              |              |
        v              v              v
-standard rates    topic comparison  term comparison
+all-vote rates    digital-only     country × group
+                  rates            cohesion
        |
-       +--> delegation_defections.py
-       |
+       +--> combined_defections.py (digital vs non-digital)
+       +--> legislativeperiods_defections.py
        +--> nation_delegation_influence.r
                   |
                   v
@@ -228,7 +229,7 @@ Run this step again whenever the raw dataset is refreshed.
 python analysis/all_defections.py
 ```
 
-This is the principal descriptive analysis. It:
+This is the principal all-votes descriptive analysis. It:
 
 - retains the substantive voting positions;
 - excludes non-attached members (`NI`);
@@ -265,17 +266,17 @@ This is a distinct measure from defection against the whole European political g
 
 ## Additional analyses
 
-These scripts are alternative or more focused analyses. They all use the cleaned Parquet dataset unless stated otherwise.
+These scripts are optional extensions to the standard pipeline. They all use the cleaned Parquet dataset unless stated otherwise.
 
 ### Digital-policy analysis
 
-For a focused analysis of digital-policy votes:
+`analysis/digital_defections.py` is run automatically by `python run_pipeline.py`. To rerun the digital-only analysis independently after the cleaned dataset is available, use:
 
 ```bash
 python analysis/digital_defections.py
 ```
 
-This filters the vote records using the HowTheyVote topic code `digital`, then calculates defection against the political-group, country and national-party reference positions.
+It filters the vote records using the HowTheyVote topic code `digital`, then calculates defection against the political-group, country and national-party reference positions. Its outputs are saved separately under `output/digital_defections/`, at the same output-directory level as `output/all_defections/`.
 
 For a direct comparison of digital and non-digital votes, run:
 
