@@ -61,6 +61,7 @@ The tracked source tree on the current default branch is:
 
 ```text
 .
+├── .gitignore
 ├── README.md
 ├── requirements.txt
 ├── run_pipeline.py
@@ -162,7 +163,7 @@ The default run:
 3. Runs `analysis/all_defections.py`.
 4. Runs `analysis/digital_defections.py`.
 5. Runs `analysis/delegation_defections.py`.
-6. Runs `graphics/MEP_defection_graphics.py`.
+6. Runs `graphics/MEP_defection_graphics.py` using its checked-in `DIGITAL` dataset setting.
 
 ### Optional pipeline switches
 
@@ -174,7 +175,7 @@ The default run:
 | `python run_pipeline.py --r-influence general` | Run the general R delegation-influence analysis and its graphics. |
 | `python run_pipeline.py --r-influence 2024-2029` | Run the 2024–2029 R model and its graphics. |
 | `python run_pipeline.py --r-influence both` | Run both R model workflows. |
-| `python run_pipeline.py --skip-graphics` | Skip only the standard MEP graphics stage. |
+| `python run_pipeline.py --skip-graphics` | Skip the MEP graphics stage (currently configured for digital-only output). |
 | `python run_pipeline.py --skip-digital` | Skip the core digital-topic defection stage. |
 | `python run_pipeline.py --skip-delegation` | Skip the country-by-political-group cohesion stage. |
 
@@ -207,9 +208,9 @@ All Python analysis scripts below read `data/clean/all_votes_CLEANED.parquet` un
 | `analysis/all_defections.py` | Main all-vote comparison against political-group, country and national-party majorities. | `output/all_defections/` |
 | `analysis/digital_defections.py` | Focused defection analysis for votes carrying HowTheyVote topic code `digital`. | `output/digital_defections/` |
 | `analysis/delegation_defections.py` | Measures cohesion within each country × European political-group subgroup. | `output/delegation_defections/` |
-| `graphics/MEP_defection_graphics.py` | Generates the standard group/country MEP defection charts from the all-vote outputs. | `output/all_defections/graphics/` |
+| `graphics/MEP_defection_graphics.py` | Generates group/country MEP charts using its current settings (`analysis = `digital_defections``, `dataset = `DIGITAL``). | `output/digital_defections/graphics/` |
 
-The API importer is `data_import/MEP_defectionrates_apidata.py`; its shared client is `src/howtheyvote_api.py`. The alternative `data_import/MEP_defectionrates_csvdata.py` is a legacy CSV-based workflow for individual `*_members.csv` files under `data/raw/individualvotes/`. The central cleaner is `data_import/cleaningcentraldatatset.py`.
+The graphics script is currently configured for digital-only results; change its `analysis` and `dataset` settings near the top of the file to plot another saved analysis. The API importer is `data_import/MEP_defectionrates_apidata.py`; its shared client is `src/howtheyvote_api.py`. The alternative `data_import/MEP_defectionrates_csvdata.py` is a legacy CSV-based workflow for individual `*_members.csv` files under `data/raw/individualvotes/`. The central cleaner is `data_import/cleaningcentraldatatset.py`.
 
 ### Digital and non-digital comparison
 
