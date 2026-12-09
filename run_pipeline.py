@@ -10,13 +10,13 @@ Options:
     --extended                 Run supplementary comparison, Greens/EFA and topic analyses.
     --r-influence {general,2024-2029,both}
                                Run the selected R delegation-influence model(s).
-    --skip-graphics            Skip standard MEP graphics only.
+    --skip-graphics            Skip the configured digital-dataset MEP graphics.
     --skip-digital             Skip digital-only defection analysis.
     --skip-delegation          Skip country-by-group cohesion analysis.
 
 The default run expects data/raw/votes_all.parquet, cleans it, runs the
 all-vote, digital-topic and country-by-political-group analyses, and generates
-the standard MEP defection charts. The extended analyses and R models are
+the MEP charts using the graphics script's current DIGITAL dataset setting. The extended analyses and R models are
 opt-in. Every subprocess runs with the repository root as its working directory.
 """
 
@@ -33,7 +33,9 @@ ROOT = Path(__file__).resolve().parent
 RAW_FILE = ROOT / "data" / "raw" / "votes_all.parquet"
 CLEAN_FILE = ROOT / "data" / "clean" / "all_votes_CLEANED.parquet"
 
-OUTPUT_DIRECTORIES = (
+RUNTIME_DIRECTORIES = (
+    "data/raw",
+    "data/clean",
     "output/all_defections",
     "output/all_defections/graphics",
     "output/digital_defections",
@@ -65,9 +67,9 @@ def run_step(label: str, command: list[str]) -> None:
     subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
-def ensure_output_directories() -> None:
-    """Create the output folders used by the analysis and plotting scripts."""
-    for relative in OUTPUT_DIRECTORIES:
+def ensure_runtime_directories() -> None:
+    """Create expected local data and generated-output directories."""
+    for relative in RUNTIME_DIRECTORIES:
         (ROOT / relative).mkdir(parents=True, exist_ok=True)
 
 
@@ -158,7 +160,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    ensure_output_directories()
+    ensure_runtime_directories()
 
     if args.fetch:
         run_python_script(
@@ -210,7 +212,7 @@ def main() -> int:
     if not args.skip_graphics:
         run_python_script(
             "graphics/MEP_defection_graphics.py",
-            "Generate the standard MEP defection charts",
+            "Generate MEP defection charts for the configured DIGITAL dataset",
         )
 
     if args.extended:
